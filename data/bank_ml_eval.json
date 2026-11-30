@@ -339,7 +339,7 @@
   },
   {
    "template_id": "T5",
-   "title": "Find the error in an AI assistant's answer (familia de evaluación de IA)",
+   "title": "Find the error in an AI assistant's answer",
    "family": "find_the_error",
    "items": [
     {
