@@ -20,10 +20,10 @@ Requires Python ≥ 3.10 and `make` (macOS's system `python3` 3.9 is too old: us
 API keys.
 
 ```bash
-make all          # venv + lint + types + all tests + demo + simulation study + judge audit and a real-answer interview, replayed from cache
+make all          # venv + lint + types + all tests + demo + simulation study + judge audit and a real-answer interview, replayed from cache + capacity
 ```
-Step by step: `make setup`, `make ci` (ruff, mypy, 178 tests with coverage, ~12 s), `make demo`, `make eval` (~25 s),
-`make audit-replay`, `make interview-replay`. `make audit` re-runs the judge audit live and needs [Ollama](https://ollama.com) with
+Step by step: `make setup`, `make ci` (ruff, mypy, 213 tests with coverage, ~12 s), `make demo`, `make eval` (~25 s),
+`make audit-replay`, `make interview-replay`, `make capacity`, `make bench`. `make audit` re-runs the judge audit live and needs [Ollama](https://ollama.com) with
 `qwen2.5:7b` (4.7 GB, Apache-2.0) on `localhost:11434`; without `--replay`, the `interview` subcommand
 (`python -m adaptive_interview interview --answers FILE`) scores your own written answers live.
 
@@ -47,7 +47,7 @@ Step by step: `make setup`, `make ci` (ruff, mypy, 178 tests with coverage, ~12 
 
 *Undetermined* means the interview stopped (at 6 questions) before every tier boundary was clear; the tier is
 then rounded down. Code: `schemas.py` (contracts and the `Judge` protocol) · `measurement.py` · `decision.py` ·
-`engine.py` (never imports a judge) · `judges.py` (LLM judge over the stdlib) · `simulate.py` (everything
+`engine.py` (never imports a judge; `Interview.replay` rebuilds it from a case record) · `judges.py` (LLM judge over the stdlib) · `simulate.py` (everything
 simulated) · `cli.py`. Data: `data/bank_ml_eval.json` (draft), `data/judge_prompt_v2.txt`, `data/personas.json`.
 
 ## What is real and what is simulated
@@ -55,7 +55,7 @@ simulated) · `cli.py`. Data: `data/bank_ml_eval.json` (draft), `data/judge_prom
 | Real | Simulated |
 |---|---|
 | Item bank text (24 items; arithmetic re-checked independently during review) | Candidate answers in the demo and the study: drawn from the model at a known ability |
-| Engine, decision, person-fit check, judge contract (178 tests) | Judge error in the study (flips, leniency, failures) |
+| Engine, decision, person-fit check, judge contract, rebuild from a case record (213 tests) | Judge error in the study (flips, leniency, failures) |
 | LLM judge on 31 written answers, and one full interview with written answers | Populations (normal, bimodal); claims are fixtures, not parsed CVs |
 
 ## Results
@@ -87,24 +87,24 @@ judge and engine (items without a written answer get "I don't know.", a legitima
 ## Tests and quality
 
 `make ci` runs what [GitHub Actions](.github/workflows/ci.yml) runs on Python 3.10, 3.11 and 3.12: **ruff** (style,
-imports, likely bugs), **mypy** (types) and **178 tests with branch coverage (98%; the build fails under 90%)**.
+imports, likely bugs), **mypy** (types, package and scripts) and **213 tests with branch coverage (98%; the build fails under 90%)**.
 No test touches the network: the LLM is replaced by a fake transport or by the committed judge cache.
 Tests are layered by folder and marked automatically, from fast and narrow to slow and broad:
 
 | Layer | Folder | What it guards | Tests |
 |---|---|---|---|
-| Unit | `tests/unit` | One function at a time: probabilities form a distribution and stay finite at extreme abilities; posterior updates are order-independent and narrow with evidence; the tier/claim-check table; quote verification, cache keys, retries and malformed model output; bank validation; the simulator itself | 123 |
-| Property | `tests/property` | Invariants for *any* generated input ([hypothesis](https://hypothesis.readthedocs.io)): the posterior is always a proper distribution; a better answer never lowers the estimate; a stricter threshold never places higher; the judge never raises whatever the model replies; an answer can never close its own prompt tag | 9 |
+| Unit | `tests/unit` | One function at a time: probabilities form a distribution and stay finite at extreme abilities; posterior updates are order-independent and narrow with evidence; the tier/claim-check table; quote verification, cache keys, retries and malformed model output; bank validation; the simulator itself; rebuilding an interview from its record (finished, interrupted, or from the wrong bank, model or config); the capacity model's arithmetic | 153 |
+| Property | `tests/property` | Invariants for *any* generated input ([hypothesis](https://hypothesis.readthedocs.io)): the posterior is always a proper distribution; a better answer never lowers the estimate; a stricter threshold never places higher; the judge never raises whatever the model replies; an answer can never close its own prompt tag; any case record rebuilds the interview that produced it | 10 |
 | Contract | `tests/contract` | Formats others depend on: the case-record shape is pinned and committed records stay readable (appeals and re-scoring use them); the judge's output schema matches its validator and the committed cache | 5 |
 | Architecture | `tests/architecture` | System boundaries as import rules: the engine never imports a judge or the simulator; the core does no network or process I/O; no import cycles. `decide()` has no input for suspicion signals (unit test on its signature) | 15 |
-| Integration | `tests/integration` | Bank → engine → judge → decision → routing end to end; an LLM-judged interview replayed offline gives a byte-identical record; a provider outage mid-interview ends in human review with no zeros; an injection attempt reaches the review lane but not the score; the CLI, including a regression against the committed real-answer record | 11 |
+| Integration | `tests/integration` | Bank → engine → judge → decision → routing end to end; an LLM-judged interview replayed offline gives a byte-identical record; a provider outage mid-interview ends in human review with no zeros; an injection attempt reaches the review lane but not the score; the CLI, including a regression against the committed real-answer record; the committed case records rebuild from the bank alone; the benchmark runs | 15 |
 | Statistical (slow) | `tests/statistical` | Intervals cover ~90%; each design choice moves the metrics in the direction the write-up claims; the published numbers are reproduced by the code | 15 |
 
 ```bash
 make test               # fast layers, ~2 s (everything but the statistical checks)
 make test-unit          # unit + property
 make test-integration   # pipelines, CLI, judge cache
-make test-all           # everything, ~10 s
+make test-all           # everything, ~12 s
 make coverage           # with branch coverage
 make lint typecheck
 ```
@@ -122,13 +122,29 @@ make lint typecheck
 ```
 adaptive_interview/   engine package (7 modules, typed, no network in the core)
 data/                 bank, judge prompt, personas, audit and sample answers, judge cache (replayable)
-tests/                178 tests in six layers: unit, property, contract, architecture, integration, statistical
+tests/                213 tests in six layers: unit, property, contract, architecture, integration, statistical
 evaluate.py           simulation study  -> results/table.md, numbers.md, metrics.json, figures
 audit_judge.py        real-judge audit  -> results/judge_audit.md
+capacity.py           capacity and cost model -> results/capacity.md, capacity.json
+bench.py              engine time per answer and per rebuild (prints only)
 docs/                 the design document (pre-read)
 .github/workflows/    CI: lint, types, tests with coverage on Python 3.10-3.12
 ```
 
-The PoC is a **library**, not a service: there is no API, database or queue. The design document describes how
-it would sit inside the full system (credentials, integrity, trial period, human review) and what is designed
-but not built.
+## Scale and state
+
+- **Capacity.** `capacity.py` (`make capacity` → `results/capacity.md`) is a back-of-envelope capacity and cost
+  model at Prolific's scale. Its inputs are **assumptions**, each stated in the code (only the engine time per
+  answer and the questions per interview are measured), so the output is orders of magnitude to challenge, not a
+  forecast. In the base scenario, compute and LLM cost are small, participant pay dominates, and a 24-question
+  bank per topic does not survive question exposure.
+- **State lives in the case record.** `Interview.replay(bank, record)` rebuilds the engine from a stored record
+  (its JSON is enough) by re-driving the recorded scores: same questions, same random draws, same posterior. It
+  raises if the bank, the model or the config is not the one the record was made with. A service in front of
+  the engine can therefore keep no state between answers and run as several processes.
+- **Cost.** `make bench`: about 0.4 ms of engine time per answer, 2 ms per interview and 1.2 ms to rebuild a
+  finished interview from its record, on a laptop.
+
+The PoC is a **library**, not a service: there is no API, database or queue. Its state is rebuilt from the case
+record, so the service the design describes can be stateless. The design document describes how it would sit
+inside the full system (credentials, integrity, trial period, human review) and what is designed but not built.

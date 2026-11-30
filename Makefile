@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup lint typecheck test test-unit test-integration test-all coverage ci demo eval audit audit-replay interview-replay all clean
+.PHONY: setup lint typecheck test test-unit test-integration test-all coverage ci demo eval audit audit-replay interview-replay capacity bench all clean
 
 setup:            ## create a local virtualenv and install with dev tools (needs network once)
 	python3 -m venv .venv
@@ -9,8 +9,8 @@ setup:            ## create a local virtualenv and install with dev tools (needs
 lint:             ## ruff: style, imports, likely bugs
 	$(PY) -m ruff check .
 
-typecheck:        ## mypy on the package
-	$(PY) -m mypy adaptive_interview
+typecheck:        ## mypy on the package and the scripts
+	$(PY) -m mypy adaptive_interview evaluate.py audit_judge.py capacity.py bench.py
 
 test:             ## fast suite: unit, property, contract, architecture, integration (offline, ~2 s)
 	$(PY) -m pytest -q -m "not slow"
@@ -44,7 +44,13 @@ audit-replay:     ## same audit from the committed cache (offline, no Ollama)
 interview-replay: ## a full interview with real written answers, judged by the LLM (replayed from cache)
 	$(PY) -m adaptive_interview interview --answers data/sample_answers.json --claim 1 --replay --json results/example_record_real_answers.json
 
-all: setup ci demo eval audit-replay interview-replay
+capacity:         ## back-of-envelope capacity and cost at Prolific scale -> results/capacity.md (inputs are assumptions)
+	$(PY) capacity.py
+
+bench:            ## engine cost per answer and per rebuild from a case record, on this machine (~5 s)
+	$(PY) bench.py
+
+all: setup ci demo eval audit-replay interview-replay capacity
 
 clean:
 	rm -rf .venv .pytest_cache .mypy_cache .ruff_cache .coverage *.egg-info adaptive_interview/__pycache__ tests/**/__pycache__ tests/__pycache__

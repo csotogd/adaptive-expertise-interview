@@ -4,8 +4,9 @@ It never imports a judge or the simulator; whoever drives it supplies Scores.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from dataclasses import asdict, dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, fields
+from typing import Any
 
 import numpy as np
 
@@ -51,6 +52,42 @@ class Interview:
         self._pending: Item | None = None
         self._confusion = np.asarray(self.config.judge_confusion) if self.config.judge_confusion else None
         self.stop_reason: str | None = None
+
+    @classmethod
+    def replay(cls, bank: Bank | Sequence[Item], record: InterviewRecord | Mapping[str, Any],
+               model: RatingScaleModel | None = None) -> Interview:
+        """Rebuild an interview from its case record (an InterviewRecord or its JSON dict).
+
+        A fresh engine is re-driven with the recorded claim, config and scores, so the random generator and every
+        counter advance exactly as in the original run: the record is the only state a service needs to keep
+        between answers. Raises ValueError if the bank, the model or the config is not the one the record was
+        made with (the engine would ask different questions).
+        """
+        rec = record.to_dict() if isinstance(record, InterviewRecord) else record
+        cfg = rec["config"]
+        recorded = RatingScaleModel(b=tuple(cfg["model"]["b"]), tau=tuple(cfg["model"]["tau"]))
+        model = model or recorded
+        if (tuple(model.b), tuple(model.tau)) != (recorded.b, recorded.tau):
+            raise ValueError("the measurement model differs from the one in the record")
+        kw = {k: v for k, v in cfg.items() if k in {f.name for f in fields(EngineConfig)}}
+        if kw.get("fixed_levels") is not None:
+            kw["fixed_levels"] = tuple(kw["fixed_levels"])
+        if kw.get("judge_confusion") is not None:
+            kw["judge_confusion"] = tuple(tuple(row) for row in kw["judge_confusion"])
+        iv = cls(bank, Claim(**rec["claim"]), model, EngineConfig(**kw))
+        if iv.bank_version != cfg["bank_version"]:
+            raise ValueError(f"the record was made with bank {cfg['bank_version']!r}, not {iv.bank_version!r}")
+        for turn in rec["turns"]:
+            item = iv.next_item()
+            if item is None or item.id != turn["item_id"]:
+                asked = item.id if item else None
+                raise ValueError(f"turn {turn['index']}: the engine asks {asked!r} but the record has {turn['item_id']!r}")
+            s = turn["score"]
+            iv.submit(item, Score(**{**s, "key_points_met": tuple(s["key_points_met"]), "flags": tuple(s["flags"])}),
+                      turn["response_text"])
+        if rec["stop_reason"] != "in_progress" and (iv.next_item() is not None or iv.stop_reason != rec["stop_reason"]):
+            raise ValueError(f"the record stopped with {rec['stop_reason']!r} but the engine does not")
+        return iv
 
     # ---- state -----------------------------------------------------------------------------
     @property

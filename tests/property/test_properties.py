@@ -6,12 +6,15 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from adaptive_interview.decision import decide
+from adaptive_interview.engine import EngineConfig, Interview
 from adaptive_interview.judges import LLMJudge, _quoted, render_prompt
 from adaptive_interview.measurement import RatingScaleModel, p_above, prior, summarize, update
-from adaptive_interview.schemas import Item, KeyPoint, Response
+from adaptive_interview.schemas import Bank, Claim, Item, KeyPoint, Response, Score
 
 M = RatingScaleModel()
 ITEM = Item("t.L1", "t", "ml_evaluation", 1, "q", tuple(KeyPoint(f"K{i + 1}", "x") for i in range(3)), critical_error="e")
+BANK = Bank("synthetic-0", "ml_evaluation", 0.8,
+            tuple(Item(f"t{t}.L{lv}", f"t{t}", "ml_evaluation", lv, "q", ITEM.key_points) for t in range(8) for lv in range(4)))
 FAST = settings(max_examples=150, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 
 answers = st.tuples(st.integers(0, 3), st.integers(0, 3))  # (level, score)
@@ -100,3 +103,17 @@ def test_any_real_quote_is_accepted(answer, data):
     quote = answer[start:start + data.draw(st.integers(20, len(answer) - start))]
     if len(" ".join(quote.split())) >= 12:
         assert _quoted(quote, answer)
+
+
+@FAST
+@given(st.integers(0, 10_000), st.sampled_from([None, 1, 2, 3]),
+       st.lists(st.one_of(st.none(), st.integers(0, 3)), min_size=6, max_size=8))
+def test_any_case_record_rebuilds_the_interview_that_produced_it(seed, claimed, scores):
+    """Whatever the seed, claim and scores (None = a judge failure), the stored JSON is enough to rebuild the engine."""
+    iv = Interview(BANK, Claim("ml_evaluation", claimed), config=EngineConfig(seed=seed))
+    for value in scores:
+        if (item := iv.next_item()) is None:
+            break
+        iv.submit(item, Score.ok(value, "j") if value is not None else Score.failed("timeout", "j"), "answer")
+    record = iv.record("c")
+    assert Interview.replay(BANK, json.loads(record.to_json())).record("c").to_json() == record.to_json()

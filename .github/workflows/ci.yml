@@ -22,7 +22,7 @@ jobs:
       - name: Lint (ruff)
         run: python -m ruff check .
       - name: Type check (mypy)
-        run: python -m mypy adaptive_interview
+        run: python -m mypy adaptive_interview evaluate.py audit_judge.py capacity.py bench.py
       - name: Fast tests (unit, property, contract, architecture, integration)
         run: python -m pytest -q -m "not slow"
       - name: Slow tests (statistical checks of the published numbers) with coverage
@@ -32,3 +32,4 @@ jobs:
           python -m adaptive_interview demo --persona inflated_cv --runs 50
           python audit_judge.py --replay
           python -m adaptive_interview interview --answers data/sample_answers.json --claim 1 --replay
+          python capacity.py
