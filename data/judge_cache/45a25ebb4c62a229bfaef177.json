@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "Precision is TP/(TP+FP): of everything the model flags as positive, how much is really positive.",
+  "K2": "Recall is TP/(TP+FN): of all real positives, how many the model finds."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

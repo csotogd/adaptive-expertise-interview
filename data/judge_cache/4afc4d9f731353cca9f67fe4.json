@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "A robust option is to bootstrap the test set: resample the test examples with replacement many times and take the 2.5th and 97.5th percentiles of the resulting accuracies.",
+  "K2": "This interval captures the sampling variability that comes from having a finite test set.",
+  "K3": "Importantly, it does not capture training randomness, for example the fact that a different seed would yield a different model."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

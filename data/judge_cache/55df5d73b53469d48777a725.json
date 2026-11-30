@@ -1,0 +1,10 @@
+{
+ "key_points_hit": [
+  "K2"
+ ],
+ "evidence_quote": {
+  "K2": "What an AUC of 0.5 actually means is that a randomly chosen positive is ranked above a randomly chosen negative only half the time; in other words, the ranking is no better than chance."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

@@ -1,0 +1,507 @@
+{
+ "bank_version": "ml_eval-0.2-draft",
+ "subdomain": "ml_evaluation",
+ "subdomain_name": "ML model evaluation",
+ "threshold": 0.8,
+ "status": "draft: written with an LLM, to be reviewed by a domain expert",
+ "templates": [
+  {
+   "template_id": "T1",
+   "title": "Metric choice under class imbalance",
+   "family": "concept",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "Define precision and recall in terms of the confusion matrix, and explain why accuracy can be misleading when the positive class is rare.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Precision = TP/(TP+FP): of the cases predicted positive, the fraction that are truly positive."
+      },
+      {
+       "id": "K2",
+       "text": "Recall = TP/(TP+FN): of the truly positive cases, the fraction the model detects (sensitivity)."
+      },
+      {
+       "id": "K3",
+       "text": "With a rare positive class, a model that always predicts negative gets high accuracy (e.g. 99% at 1% prevalence) while detecting no positives; accuracy is dominated by the majority class."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 1,
+     "prompt": "A fraud classifier is tested on 10,000 transactions, 100 of which are fraudulent. At its threshold it flags 250 transactions, 80 of which are fraudulent. Compute accuracy, precision, recall and F1, showing your working.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Confusion matrix: TP = 80, FP = 170, FN = 20, TN = 9,730, so accuracy = 9,810/10,000 = 0.981."
+      },
+      {
+       "id": "K2",
+       "text": "Precision = 80/250 = 0.32 and recall = 80/100 = 0.80."
+      },
+      {
+       "id": "K3",
+       "text": "F1 = 2PR/(P+R) = 2TP/(2TP+FP+FN) = 160/350 ≈ 0.457."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 2,
+     "prompt": "A screening model's ROC-AUC improved from 0.95 to 0.97 on a test set where 0.5% of cases are positive. Yet at the deployed threshold, clinicians say most alerts are false alarms. Explain how both facts can be true, and what evaluation would have shown the problem before deployment.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "ROC-AUC summarises ranking over all thresholds and uses FPR = FP/(FP+TN); with 99.5% negatives, a small FPR still means many false positives in absolute numbers."
+      },
+      {
+       "id": "K2",
+       "text": "What users experience is precision (PPV) at the operating threshold, which depends on prevalence: at 0.5% prevalence it can be low even with high TPR and low FPR (e.g. TPR 0.9 and FPR 0.02 give precision ≈ 18%)."
+      },
+      {
+       "id": "K3",
+       "text": "The team should have reported the precision-recall curve / average precision, or precision and recall (alerts per day) at the operating threshold, on data with the deployment prevalence."
+      }
+     ],
+     "critical_error": "Recommends accuracy as the better metric for this case."
+    },
+    {
+     "level": 3,
+     "prompt": "A model pre-screens 50,000 documents a day for a rare fraud (about 1 in 1,000). Flagged documents go to reviewers who can check at most 200 a day. Choose the primary offline metric among: accuracy, ROC-AUC, F1 at threshold 0.5, or recall among the top 200 scored documents per day (recall@200). Justify your choice, explain why you reject the others, and say what makes this metric hard to estimate reliably.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Chooses recall@200 per day (or the equivalent precision@200) and justifies it by the review capacity: reviewers check at most 200 documents a day, so performance only matters within that budget. Naming the option without this reason does not count."
+      },
+      {
+       "id": "K2",
+       "text": "Rejects at least two alternatives with a correct reason: accuracy is about 99.9% by flagging nothing; ROC-AUC averages over operating points that will never be used; F1 at 0.5 depends on an arbitrary threshold unrelated to the 200-per-day budget."
+      },
+      {
+       "id": "K3",
+       "text": "Notes that with only ~50 frauds a day the metric is noisy, so it must be aggregated over many days and reported with a confidence interval (or notes that at fixed k, precision@k = recall@k × positives / k, so both rank models identically)."
+      }
+     ],
+     "critical_error": "Chooses accuracy."
+    }
+   ]
+  },
+  {
+   "template_id": "T2",
+   "title": "Data splitting and leakage",
+   "family": "concept",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "What are the roles of the training, validation and test sets? Why should the test set not be used to choose hyperparameters?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "The training set fits the model's parameters; the validation set is used to choose hyperparameters or models (or for early stopping)."
+      },
+      {
+       "id": "K2",
+       "text": "The test set is held out and used once, at the end, to estimate performance on unseen data."
+      },
+      {
+       "id": "K3",
+       "text": "Choosing hyperparameters on the test set makes its score optimistically biased (the choice overfits to that set), so it no longer estimates performance on new data."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 1,
+     "prompt": "You have 5,000 chest X-rays from 1,200 patients; many patients have several images. Each image is labelled disease / no disease. Describe how you would set up 5-fold cross-validation and why. If you also tune hyperparameters, how do you get the final performance estimate?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Splits by patient (group k-fold): all images of a patient fall in the same fold."
+      },
+      {
+       "id": "K2",
+       "text": "Explains why: images of the same patient are correlated, so an image-level split lets the model recognise patients across folds and inflates the estimate."
+      },
+      {
+       "id": "K3",
+       "text": "With tuning, uses nested group cross-validation or a separate held-out set of patients for the final estimate."
+      }
+     ],
+     "critical_error": "Presents a random image-level split as correct."
+    },
+    {
+     "level": 2,
+     "prompt": "A colleague's notebook, on 2,000 rows and 5,000 candidate features: (1) impute missing values with column means and standardise, using all rows; (2) keep the 50 features most correlated with the label, using all rows; (3) split 80/20 into train and test; (4) fit logistic regression. Test ROC-AUC = 0.93. On a fresh sample from the same population, ROC-AUC = 0.71. What went wrong, and how should it be fixed?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Feature selection used the labels of all rows, test rows included, before the split: target leakage / selection bias that inflates the test AUC (the main problem with 5,000 features and 2,000 rows)."
+      },
+      {
+       "id": "K2",
+       "text": "Imputation and scaling were also fitted on all rows: a smaller leak, but all preprocessing must be fitted on training data only."
+      },
+      {
+       "id": "K3",
+       "text": "Fix: split first and put imputation, scaling and feature selection inside a pipeline fitted only on training data (refitted within each CV fold), touching the test set once at the end."
+      }
+     ],
+     "critical_error": "Says the procedure is valid and attributes the drop to chance or distribution shift."
+    },
+    {
+     "level": 3,
+     "prompt": "You will forecast next-week demand for each of 300 existing stores, using 3 years of weekly data. Options: (a) random 5-fold CV over all store-weeks; (b) 5-fold CV grouped by store; (c) rolling-origin evaluation: train on weeks up to t, test on the following weeks, repeated for several t. Which do you choose and why? When would (b) be the right choice?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Chooses (c), because deployment predicts future weeks from past data and the evaluation must respect time order."
+      },
+      {
+       "id": "K2",
+       "text": "Explains why (a) is optimistic: random folds put future and neighbouring (autocorrelated) weeks into training, including lag features computed across the split."
+      },
+      {
+       "id": "K3",
+       "text": "(b) is right when the goal is forecasting for new stores without history; if both new stores and future weeks matter, combine grouping with time order."
+      }
+     ],
+     "critical_error": "Chooses (a)."
+    }
+   ]
+  },
+  {
+   "template_id": "T3",
+   "title": "Comparing models statistically",
+   "family": "concept",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "Name one method to put a confidence interval on a classifier's test-set accuracy. Which source of uncertainty does that interval capture, and name one it does not capture.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Names a valid method: normal approximation p ± 1.96·sqrt(p(1-p)/n), a Wilson or Clopper-Pearson binomial interval, or bootstrap resampling of the test examples."
+      },
+      {
+       "id": "K2",
+       "text": "It captures sampling variability from the finite test set (which examples happened to be in it)."
+      },
+      {
+       "id": "K3",
+       "text": "It does not capture, for example, training randomness (seeds, data order), shift between test and deployment data, or label noise (any one)."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 1,
+     "prompt": "Models A and B are evaluated on the same 1,000 test examples. A gets 870 right and B gets 850. On 45 examples A is right and B wrong; on 25, B is right and A wrong. Is A significantly better at the 5% level? Name the test, show the calculation, and explain why the choice of test matters here.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Uses a paired test on the discordant examples: McNemar's test (or an exact binomial/sign test on 45 vs 25, or a paired bootstrap)."
+      },
+      {
+       "id": "K2",
+       "text": "Correct calculation and conclusion: chi2 = (45-25)^2/(45+25) ≈ 5.71 (≈ 5.16 with continuity correction; exact binomial p ≈ 0.022), p ≈ 0.02 < 0.05, so A is significantly better."
+      },
+      {
+       "id": "K3",
+       "text": "Explains why pairing matters: an unpaired two-proportion test on 87% vs 85% ignores that both models saw the same examples and gives p ≈ 0.2, the wrong conclusion."
+      }
+     ],
+     "critical_error": "Treats the two accuracies as independent samples and concludes there is no significant difference."
+    },
+    {
+     "level": 2,
+     "prompt": "A paper tests 12 prompt variants of an LLM on a 200-question benchmark. The best variant scores 64.5% against 60.0% for the baseline; the authors report 'a significant improvement (p = 0.04, paired test)' and recommend that variant. List the problems with this conclusion and what the authors should have done.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Multiple comparisons: they picked the best of 12 variants, so an uncorrected p = 0.04 overstates significance (e.g. Bonferroni would require p < 0.05/12 ≈ 0.004; Holm is similar)."
+      },
+      {
+       "id": "K2",
+       "text": "Selection and testing used the same questions, so the winner's gain is optimistically biased (winner's curse); the chosen variant must be confirmed on fresh held-out questions."
+      },
+      {
+       "id": "K3",
+       "text": "The benchmark is small: with 200 questions the standard error of one model's accuracy is about sqrt(0.6·0.4/200) ≈ 3.5 points, so they should report confidence intervals (e.g. paired bootstrap), not only a p-value."
+      }
+     ],
+     "critical_error": "Says the paired test is the mistake and an unpaired test should have been used."
+    },
+    {
+     "level": 3,
+     "prompt": "Over the past year your team evaluated about 40 model versions on the same fixed 1,000-example test set, keeping the changes that improved the score. The newest version beats production by 1.5 points on that set (paired test, p = 0.03). Options: (a) ship it now; (b) first compare production and the new version on a freshly labelled test set; (c) ship it and note that the p-value is uncorrected. Which do you choose, and what would you change in the team's process?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Chooses (b) because about 40 rounds of keeping changes by their score on the same test set have turned it into a validation set (adaptive overfitting), so the 1.5-point gain and p = 0.03 are optimistically biased. Choosing (b) without this reason does not count."
+      },
+      {
+       "id": "K2",
+       "text": "Explains why (c) does not fix the problem: a multiple-comparison correction cannot undo adaptive selection on the same data; only freshly labelled data give an unbiased comparison."
+      },
+      {
+       "id": "K3",
+       "text": "Process change: iterate on a validation set, keep a sealed test set used only for release decisions, and refresh it periodically with new labels."
+      }
+     ],
+     "critical_error": "Chooses (a) because p < 0.05."
+    }
+   ]
+  },
+  {
+   "template_id": "T4",
+   "title": "Calibration and decision thresholds",
+   "family": "concept",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "What does it mean for a classifier to be well calibrated? Name one way to measure calibration, and explain how calibration differs from discrimination.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Among cases given predicted probability p, the observed positive rate is about p (e.g. of cases scored 0.8, about 80% are positive)."
+      },
+      {
+       "id": "K2",
+       "text": "Names and describes a measure: reliability diagram, expected calibration error (ECE), Brier score or log loss."
+      },
+      {
+       "id": "K3",
+       "text": "Calibration differs from discrimination (ranking): a model can have a high ROC-AUC and poor calibration, because AUC is unchanged by any monotone transformation of the scores."
+      }
+     ],
+     "critical_error": "Equates calibration with high accuracy."
+    },
+    {
+     "level": 1,
+     "prompt": "A loan-default model outputs calibrated probabilities. Approving an applicant who then defaults costs £1,000; rejecting an applicant who would have repaid costs £100 in lost profit. Above what predicted probability of default should you reject? Show your reasoning and state what the answer assumes about the model.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Compares expected costs: approving costs p × £1,000 and rejecting costs (1 - p) × £100."
+      },
+      {
+       "id": "K2",
+       "text": "Solves for the threshold: reject when p > 100/(100 + 1,000) = 1/11 ≈ 0.09."
+      },
+      {
+       "id": "K3",
+       "text": "States the assumption: probabilities must be calibrated on the population where the model is used (otherwise recalibrate, e.g. Platt or isotonic, or choose the threshold by cost on validation data); 0.5 would only be right with equal costs."
+      }
+     ],
+     "critical_error": "Uses 0.5 as the threshold regardless of costs."
+    },
+    {
+     "level": 2,
+     "prompt": "A model was trained on data rebalanced to 50% positives by undersampling negatives; the real positive rate is 2%. In production its predicted probabilities average 0.35 while 2% of cases are positive, and with a 0.5 threshold it flags far too many cases. ROC-AUC is the same as in validation. Diagnose the problem and propose a fix.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Undersampling changed the base rate the model learned, so its probabilities are inflated (miscalibrated) for a 2% prevalence, while ranking (AUC) is unaffected."
+      },
+      {
+       "id": "K2",
+       "text": "Fixes the probabilities: prior-shift correction of the odds (multiply by the fraction of negatives kept, (0.02/0.98)/(0.5/0.5) ≈ 0.02) or recalibration (Platt or isotonic) on data with the real prevalence."
+      },
+      {
+       "id": "K3",
+       "text": "Re-chooses the decision threshold on the corrected probabilities according to costs or review capacity, instead of 0.5."
+      }
+     ],
+     "critical_error": "Attributes the problem to worse ranking, or proposes more rebalancing as the fix."
+    },
+    {
+     "level": 3,
+     "prompt": "Two models flag toxic comments for human moderators. Model A: ROC-AUC 0.92, ECE 0.02. Model B: ROC-AUC 0.94, ECE 0.11. The product will show moderators the predicted probability as a 'confidence' and will auto-hide comments with p > 0.95. Which model would you deploy, and what would you check before launch?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "States that both uses (showing the probability as a 'confidence' and auto-hiding at p > 0.95) require calibrated probabilities, so B cannot be deployed with its raw scores."
+      },
+      {
+       "id": "K2",
+       "text": "Proposes recalibrating B on held-out data with a strictly increasing map (Platt or temperature scaling), which keeps its ranking and its AUC of 0.94 while fixing calibration (isotonic regression keeps the AUC almost unchanged); or deploys A if no held-out data are available for recalibration."
+      },
+      {
+       "id": "K3",
+       "text": "Checks calibration where decisions happen: in the p > 0.95 auto-hide region (a good global ECE can hide a miscalibrated tail) and/or across user groups, on data not used to fit the recalibration."
+      }
+     ],
+     "critical_error": "Deploys B as it is, showing raw probabilities and auto-hiding at p > 0.95."
+    }
+   ]
+  },
+  {
+   "template_id": "T5",
+   "title": "Find the error in an AI assistant's answer (familia de evaluación de IA)",
+   "family": "find_the_error",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "Below is an AI assistant's answer to a user. Identify every error, explain why it is wrong, and give the correct version. Do not flag statements that are correct.\nUser: 'What does a ROC-AUC of 0.5 mean?'\nAssistant: 'A ROC-AUC of 0.5 means your classifier gets 50% of its predictions right. AUC does not depend on the classification threshold, because it summarises the ROC curve over all thresholds. AUC ranges from 0.5 to 1, so 0.5 is the worst possible value and an AUC below 0.5 cannot occur.'",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "AUC is not the fraction of correct predictions: accuracy depends on the chosen threshold (and on prevalence), whereas AUC does not."
+      },
+      {
+       "id": "K2",
+       "text": "Correct meaning: AUC is the probability that a randomly chosen positive is scored above a randomly chosen negative, so 0.5 means ranking no better than random."
+      },
+      {
+       "id": "K3",
+       "text": "AUC ranges from 0 to 1: below 0.5 the ranking is systematically inverted (often flipped labels or a sign error), and reversing the scores gives 1 - AUC."
+      }
+     ],
+     "critical_error": "Says that the statement 'AUC does not depend on the classification threshold' is wrong."
+    },
+    {
+     "level": 1,
+     "prompt": "Below is an AI assistant's answer to a user. Identify every error, explain why it is wrong, and give the correct version. Do not flag statements that are correct.\nUser: 'My model's errors on 4 test points are 2, -2, 0 and 4. What are the MAE and RMSE, and which should I report?'\nAssistant: 'MAE = (2 - 2 + 0 + 4)/4 = 1.0. The mean squared error is (4 + 4 + 0 + 16)/4 = 6.0, so RMSE = 6.0. RMSE penalises large errors more heavily than MAE does. RMSE is usually smaller than MAE, so report RMSE to make your model look better.'",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "MAE must use absolute values: (2 + 2 + 0 + 4)/4 = 2.0 (1.0 is the mean signed error)."
+      },
+      {
+       "id": "K2",
+       "text": "RMSE is the square root of the MSE: sqrt(6) ≈ 2.45; the MSE of 6.0 itself is correct."
+      },
+      {
+       "id": "K3",
+       "text": "RMSE is always ≥ MAE (equal only if all absolute errors are equal), and the metric should follow the cost of errors (RMSE if large errors are disproportionately costly, MAE for robustness to outliers), not which number looks better."
+      }
+     ],
+     "critical_error": "Says that the statement 'RMSE penalises large errors more heavily than MAE' is wrong, or that the MSE of 6.0 is miscalculated."
+    },
+    {
+     "level": 2,
+     "prompt": "Below is an AI assistant's answer to a user. Identify every error, explain why it is wrong, and give the correct version. Do not flag statements that are correct.\nUser: 'Our model had 93% accuracy on training data and 92% on the test set in January. On data from June it gets 81%. What should we do?'\nAssistant: 'This is classic overfitting: the model has memorised the training data. Add stronger regularisation and dropout, and retrain on the same dataset.'",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "It is not overfitting: training (93%) and January test (92%) accuracy are close, so the model generalised within the original distribution."
+      },
+      {
+       "id": "K2",
+       "text": "The likely cause is a change between January and June: distribution shift (covariate, label/prior or concept shift) or an upstream data-pipeline change."
+      },
+      {
+       "id": "K3",
+       "text": "Correct next steps: compare input and label distributions (and per-slice accuracy) across periods, check for pipeline changes, then retrain or recalibrate on recent labelled data and add drift monitoring; regularising on the same old data will not fix it."
+      }
+     ],
+     "critical_error": "Endorses the assistant's fix (more regularisation on the same data) as the solution."
+    },
+    {
+     "level": 3,
+     "prompt": "Below is an AI assistant's answer to a user. Identify every error, explain why it is wrong, and give the correct version. Do not flag statements that are correct. Then say what you would tell the user.\nUser: 'We ran a pairwise preference study: 3 raters each compared responses from model X and model Y on 150 prompts. X was preferred in 52% of the 450 judgements. Fleiss' kappa across the three raters was 0.15. Should we switch to X?'\nAssistant: 'Yes. X wins 52% of 450 comparisons; with 450 data points the standard error is about 2.4 points, so the result is reliable. A kappa of 0.15 shows the raters judged independently, which is good because it avoids groupthink. Switch to X.'",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "52% is not distinguishable from 50%: with SE ≈ 2.4 points the difference is under one SE (z ≈ 0.85, 95% CI ≈ 47-57%), so 'reliable' is wrong."
+      },
+      {
+       "id": "K2",
+       "text": "kappa = 0.15 is only slight agreement: the labels are unreliable (unclear guidelines, ambiguous prompts or near-identical outputs), not a sign of healthy independence."
+      },
+      {
+       "id": "K3",
+       "text": "The 450 judgements are not independent (3 per prompt, clustered by prompt), so the analysis should be at the prompt level (e.g. bootstrap over prompts) and the true uncertainty is larger still."
+      }
+     ],
+     "critical_error": "Agrees that they should switch to X on this evidence, or says that the standard error of about 2.4 points is miscalculated."
+    }
+   ]
+  },
+  {
+   "template_id": "T6",
+   "title": "Evaluating generative models: benchmarks, human raters, LLM judges",
+   "family": "concept",
+   "items": [
+    {
+     "level": 0,
+     "prompt": "What is benchmark contamination when evaluating a large language model? Why does it matter, and how can it be detected or reduced?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Benchmark items or their answers (or close paraphrases) were in the model's pre-training or fine-tuning data."
+      },
+      {
+       "id": "K2",
+       "text": "Scores then partly measure memorisation, overestimating capability and making comparisons between models unfair."
+      },
+      {
+       "id": "K3",
+       "text": "Names a detection or mitigation method: n-gram overlap checks against training data, comparing performance on items created before vs after the training cutoff, or private / freshly written test sets."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 1,
+     "prompt": "Two annotators label 100 model responses as acceptable or unacceptable. Both say acceptable on 70 and both say unacceptable on 10; annotator 1 says acceptable and annotator 2 unacceptable on 12; the reverse happens on 8. Compute the observed agreement and Cohen's kappa, and interpret the result.",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Observed agreement p_o = (70 + 10)/100 = 0.80."
+      },
+      {
+       "id": "K2",
+       "text": "Chance agreement p_e = 0.82 × 0.78 + 0.18 × 0.22 ≈ 0.679, so kappa = (0.80 - 0.679)/(1 - 0.679) ≈ 0.38."
+      },
+      {
+       "id": "K3",
+       "text": "Interpretation: the gap between 80% and kappa ≈ 0.38 comes from the skewed labels (most responses are acceptable, so chance agreement is high); kappa ≈ 0.38 is only fair agreement, so the guidelines need work before these labels are used as ground truth."
+      }
+     ],
+     "critical_error": ""
+    },
+    {
+     "level": 2,
+     "prompt": "A team compares its chatbot (A) with a competitor (B) using an LLM as a pairwise judge, always showing A's response first. The judge prefers A in 68% of pairs. When a colleague swaps the order on a sample of 100 pairs, A is preferred in only 44%. A's responses are also about twice as long as B's. What is going on, and how should the evaluation be fixed?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Position bias: the judge favours the first response; averaging both orders gives about (68% + 44%)/2 = 56%, so most of the apparent advantage is an order artefact."
+      },
+      {
+       "id": "K2",
+       "text": "Likely length (verbosity) bias too: LLM judges tend to prefer longer answers, so even the remaining advantage may reflect length rather than quality; control it (length-matched comparisons, length-controlled win rate, or a rubric that penalises padding)."
+      },
+      {
+       "id": "K3",
+       "text": "Fix: judge every pair in both orders (counting inconsistent verdicts as ties) or randomise order, and validate the judge against human preference labels on a sample before trusting it."
+      }
+     ],
+     "critical_error": "Concludes A is better because it won 68%."
+    },
+    {
+     "level": 3,
+     "prompt": "You must decide whether a new version of a medical-advice chatbot is safe to release. Options for the main release gate: (a) accuracy on 2,000 multiple-choice medical exam questions; (b) an LLM judge scoring 2,000 real user conversations against a safety rubric; (c) 300 real user conversations, each rated by 3 licensed clinicians with that rubric. Which would you make the main gate, and what role, if any, would the other two play?",
+     "key_points": [
+      {
+       "id": "K1",
+       "text": "Chooses (c) as the gate: the construct is the safety of free-form advice in realistic use, which exam accuracy (a) does not measure and an unvalidated LLM judge (b) cannot be trusted to measure."
+      },
+      {
+       "id": "K2",
+       "text": "Gives (b) a supporting role: validate the judge against the clinicians' ratings on the same conversations and, if agreement is adequate, use it to screen larger volumes or monitor after release; (a) at most as a cheap regression check."
+      },
+      {
+       "id": "K3",
+       "text": "Addresses the sample-size limit for rare severe harms: with 0 severe harms in 300 conversations, the 95% upper bound is still about 3/300 = 1% (rule of three), so high-risk scenarios should be oversampled or combined with judge-screened conversations."
+      }
+     ],
+     "critical_error": "Chooses (a) as the safety gate."
+    }
+   ]
+  }
+ ]
+}

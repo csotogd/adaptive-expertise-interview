@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Well calibrated mean that from cases with predicted probability 0.8, around 80% are really positive.",
+  "K3": "It is different from discrimination: model can rank perfect (AUC near 1) and still be bad calibrated, because AUC not change if you squash the scores with any monotone function."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

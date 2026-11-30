@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "The training set is used to fit the model's weights.",
+  "K2": "The validation set is used to pick hyperparameters and decide when to stop training."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "TP = 80, FP = 250 - 80 = 170, FN = 100 - 80 = 20, TN = 10,000 - 80 - 170 - 20 = 9,730. Accuracy = (80 + 9,730)/10,000 = 0.981.",
+  "K2": "Precision = 80/250 = 0.32.",
+  "K3": "F1 = (0.32 + 0.80)/2 = 0.56."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Precision is TP/(TP+FP), it mean from all what model say positive, how many is really positive.",
+  "K2": "Recall is TP/(TP+FN), from all real positive how many model find.",
+  "K3": "Accuracy is misleading when positive is rare because model that say always negative have like 99% accuracy if prevalence is 1%, but it catch zero positive."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

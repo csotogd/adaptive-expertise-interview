@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "benchmark questions, or their answers, found their way into the model's training data",
+  "K2": "the resulting score partly measures memorisation rather than genuine capability, which overestimates the model and renders comparisons between models unfair"
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

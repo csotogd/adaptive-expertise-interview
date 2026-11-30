@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Do bootstrap of test set: resample test examples with replacement many times and take 2.5 and 97.5 percentile of accuracy.",
+  "K2": "This capture the sampling variability because test set is finite.",
+  "K3": "It don't capture training randomness, like other seed give other model."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

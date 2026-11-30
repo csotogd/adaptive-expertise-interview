@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "A classifier is well calibrated when its probabilities can be taken at face value: among all cases with a predicted probability of 0.8, roughly 80% should turn out to be positive.",
+  "K3": "A model can rank cases almost perfectly, with an AUC near 1, and still be badly calibrated, because AUC is unchanged by any monotone transformation that squashes the scores."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

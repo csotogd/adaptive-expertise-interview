@@ -1,0 +1,9 @@
+{
+ "_note": "Demo personas. 'hidden_theta' drives the simulated candidate only; the engine never sees it. The claim stands in for the output of credential extraction (a fixture, not a parsed CV).",
+ "inflated_cv": {"claim": {"subdomain": "ml_evaluation", "declared_tier": 3, "source": "cv"}, "hidden_theta": 0.7,
+                 "story": "CV claims expert-level ML evaluation; actually a solid practitioner."},
+ "expert": {"claim": {"subdomain": "ml_evaluation", "declared_tier": 3, "source": "orcid"}, "hidden_theta": 2.6,
+            "story": "Published evaluation researcher; the claim should be supported."},
+ "novice": {"claim": {"subdomain": "ml_evaluation", "declared_tier": 1, "source": "linkedin"}, "hidden_theta": -1.2,
+            "story": "Claims practitioner level after one online course."}
+}

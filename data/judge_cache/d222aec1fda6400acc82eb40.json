@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Approving costs p x 1,000 in expectation and rejecting costs (1 - p) x 100.",
+  "K2": "Reject when p x 1,000 &gt; (1 - p) x 100, i.e. p &gt; 100/1,100 = 1/11, about 0.09.",
+  "K3": "This assumes the probabilities are calibrated on the population we score; if not, recalibrate or pick the threshold by cost on validation data. 0.5 would only be right if the two costs were equal."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

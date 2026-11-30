@@ -1,0 +1,374 @@
+{
+ "design": {
+  "coverage90": 0.909,
+  "rmse": 0.4536729573082302,
+  "bias": -4.380582014536349e-05,
+  "mean_items": 5.157,
+  "undetermined": 0.428,
+  "exact_tier": 0.708,
+  "over_placed": 0.027,
+  "under_placed": 0.265,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.02,
+  "confusion": [
+   [
+    490,
+    19,
+    0
+   ],
+   [
+    182,
+    173,
+    8
+   ],
+   [
+    7,
+    76,
+    45
+   ]
+  ],
+  "scenario": "design: adaptive, threshold 0.80",
+  "n": 1000
+ },
+ "fixed_form": {
+  "coverage90": 0.906,
+  "rmse": 0.4841859270941107,
+  "bias": -0.0011297058201453591,
+  "mean_items": 5.0,
+  "undetermined": 0.556,
+  "exact_tier": 0.649,
+  "over_placed": 0.014,
+  "under_placed": 0.337,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.048,
+  "confusion": [
+   [
+    499,
+    10,
+    0
+   ],
+   [
+    227,
+    132,
+    4
+   ],
+   [
+    15,
+    95,
+    18
+   ]
+  ],
+  "scenario": "fixed form, 5 items, no early stop",
+  "n": 1000
+ },
+ "fixed_order_stop": {
+  "coverage90": 0.906,
+  "rmse": 0.48206194244955125,
+  "bias": 0.0012531941798546403,
+  "mean_items": 5.191,
+  "undetermined": 0.437,
+  "exact_tier": 0.701,
+  "over_placed": 0.025,
+  "under_placed": 0.274,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.046,
+  "confusion": [
+   [
+    492,
+    17,
+    0
+   ],
+   [
+    178,
+    177,
+    8
+   ],
+   [
+    9,
+    87,
+    32
+   ]
+  ],
+  "scenario": "fixed order + same stopping rule",
+  "n": 1000
+ },
+ "threshold_95": {
+  "coverage90": 0.913,
+  "rmse": 0.4373684487852233,
+  "bias": -0.005470305820145366,
+  "mean_items": 5.565,
+  "undetermined": 0.709,
+  "exact_tier": 0.621,
+  "over_placed": 0.006,
+  "under_placed": 0.373,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.03,
+  "confusion": [
+   [
+    504,
+    5,
+    0
+   ],
+   [
+    262,
+    100,
+    1
+   ],
+   [
+    19,
+    92,
+    17
+   ]
+  ],
+  "scenario": "threshold 0.95 (high-risk dial)",
+  "n": 1000
+ },
+ "cv_as_prior": {
+  "coverage90": 0.862,
+  "rmse": 0.5170356552684607,
+  "bias": 0.21832119417985463,
+  "mean_items": 5.179,
+  "undetermined": 0.418,
+  "exact_tier": 0.741,
+  "over_placed": 0.081,
+  "under_placed": 0.178,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.018,
+  "confusion": [
+   [
+    458,
+    51,
+    0
+   ],
+   [
+    117,
+    216,
+    30
+   ],
+   [
+    0,
+    61,
+    67
+   ]
+  ],
+  "scenario": "ablation: CV used as prior (+1), same routing",
+  "n": 1000
+ },
+ "fail_missing": {
+  "coverage90": 0.904,
+  "rmse": 0.5397022113545769,
+  "bias": -0.003947405820145366,
+  "mean_items": 4.987,
+  "undetermined": 0.577,
+  "exact_tier": 0.665,
+  "over_placed": 0.018,
+  "under_placed": 0.317,
+  "incomplete": 0.304,
+  "flagged_aberrant": 0.021,
+  "confusion": [
+   [
+    493,
+    16,
+    0
+   ],
+   [
+    221,
+    140,
+    2
+   ],
+   [
+    27,
+    69,
+    32
+   ]
+  ],
+  "scenario": "judge fails 20%, treated as missing",
+  "n": 1000
+ },
+ "fail_as_zero": {
+  "coverage90": 0.733,
+  "rmse": 0.7760130328185976,
+  "bias": -0.3992107058201454,
+  "mean_items": 4.858,
+  "undetermined": 0.28,
+  "exact_tier": 0.622,
+  "over_placed": 0.006,
+  "under_placed": 0.372,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.069,
+  "confusion": [
+   [
+    503,
+    6,
+    0
+   ],
+   [
+    267,
+    96,
+    0
+   ],
+   [
+    47,
+    58,
+    23
+   ]
+  ],
+  "scenario": "ablation: judge fails 20%, scored as 0",
+  "n": 1000
+ },
+ "noisy_judge": {
+  "coverage90": 0.856,
+  "rmse": 0.5324127844196925,
+  "bias": -0.02017680582014536,
+  "mean_items": 5.148,
+  "undetermined": 0.386,
+  "exact_tier": 0.687,
+  "over_placed": 0.042,
+  "under_placed": 0.271,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.032,
+  "confusion": [
+   [
+    482,
+    27,
+    0
+   ],
+   [
+    180,
+    168,
+    15
+   ],
+   [
+    8,
+    83,
+    37
+   ]
+  ],
+  "scenario": "noisy judge (30% off by one)",
+  "n": 1000
+ },
+ "lenient_judge": {
+  "coverage90": 0.825,
+  "rmse": 0.5663322298425986,
+  "bias": 0.2580324941798547,
+  "mean_items": 5.254,
+  "undetermined": 0.449,
+  "exact_tier": 0.727,
+  "over_placed": 0.1,
+  "under_placed": 0.173,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.025,
+  "confusion": [
+   [
+    442,
+    67,
+    0
+   ],
+   [
+    107,
+    223,
+    33
+   ],
+   [
+    2,
+    64,
+    62
+   ]
+  ],
+  "scenario": "lenient judge (+1 on 30%)",
+  "n": 1000
+ },
+ "lenient_modelled": {
+  "coverage90": 0.898,
+  "rmse": 0.49701913575911627,
+  "bias": -0.01069020582014537,
+  "mean_items": 5.202,
+  "undetermined": 0.485,
+  "exact_tier": 0.676,
+  "over_placed": 0.03,
+  "under_placed": 0.294,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.019,
+  "confusion": [
+   [
+    488,
+    21,
+    0
+   ],
+   [
+    198,
+    156,
+    9
+   ],
+   [
+    10,
+    86,
+    32
+   ]
+  ],
+  "scenario": "lenient judge, confusion modelled",
+  "n": 1000
+ },
+ "miscalibrated": {
+  "coverage90": 0.861,
+  "rmse": 0.5003723074409921,
+  "bias": 0.10453249417985463,
+  "mean_items": 5.187,
+  "undetermined": 0.415,
+  "exact_tier": 0.723,
+  "over_placed": 0.051,
+  "under_placed": 0.226,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.035,
+  "confusion": [
+   [
+    472,
+    37,
+    0
+   ],
+   [
+    151,
+    198,
+    14
+   ],
+   [
+    5,
+    70,
+    53
+   ]
+  ],
+  "scenario": "miscalibrated bank (sd 0.5 per template)",
+  "n": 1000
+ },
+ "bimodal": {
+  "coverage90": 0.871,
+  "rmse": 0.5013035734301577,
+  "bias": -0.07643790672064538,
+  "mean_items": 4.998,
+  "undetermined": 0.346,
+  "exact_tier": 0.716,
+  "over_placed": 0.014,
+  "under_placed": 0.27,
+  "incomplete": 0.0,
+  "flagged_aberrant": 0.012,
+  "confusion": [
+   [
+    484,
+    11,
+    0
+   ],
+   [
+    40,
+    75,
+    3
+   ],
+   [
+    15,
+    215,
+    157
+   ]
+  ],
+  "scenario": "bimodal applicant population",
+  "n": 1000
+ }
+}

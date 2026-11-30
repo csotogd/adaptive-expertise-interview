@@ -1,0 +1,52 @@
+[project]
+name = "adaptive-interview"
+version = "0.2.0"
+description = "PoC: adaptive assessment engine for an AI expertise interviewer (Rasch rating-scale model, grid posterior, LLM judge)"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "pytest-cov>=4", "hypothesis>=6", "ruff>=0.4", "mypy>=1.8"]
+plots = ["matplotlib>=3.7"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["adaptive_interview"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "unit: one function or class in isolation",
+    "property: property-based tests (hypothesis) over generated inputs",
+    "integration: several components together, the CLI and the judge cache",
+    "contract: data formats other components and stored records rely on",
+    "architecture: import rules between modules (the system boundaries)",
+    "statistical: simulation checks of the published numbers",
+    "slow: takes more than a few seconds (excluded from `make test`)",
+]
+
+[tool.coverage.run]
+source = ["adaptive_interview"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_configs = true

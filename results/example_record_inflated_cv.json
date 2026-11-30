@@ -1,0 +1,172 @@
+{
+  "record_version": "1",
+  "candidate_ref": "persona:inflated_cv",
+  "claim": {
+    "subdomain": "ml_evaluation",
+    "declared_tier": 3,
+    "source": "cv"
+  },
+  "config": {
+    "threshold": 0.8,
+    "min_items": 4,
+    "max_items": 6,
+    "max_failures": 2,
+    "seed": 0,
+    "fixed_levels": null,
+    "early_stop": true,
+    "max_tier": 2,
+    "misfit_alpha": 0.05,
+    "bank_version": "ml_eval-0.2-draft",
+    "judge_versions": [
+      "sim:flip=0.1,lenient=0.0,fail=0.0"
+    ],
+    "model": {
+      "b": [
+        -1.5,
+        -0.5,
+        0.5,
+        1.5
+      ],
+      "tau": [
+        -0.8,
+        0.0,
+        0.8
+      ],
+      "cuts": [
+        0.1,
+        1.1,
+        2.1
+      ]
+    }
+  },
+  "turns": [
+    {
+      "index": 1,
+      "item_id": "T6.L3",
+      "template_id": "T6",
+      "level": 3,
+      "response_text": "",
+      "score": {
+        "value": 2,
+        "status": "ok",
+        "judge_version": "sim:flip=0.1,lenient=0.0,fail=0.0",
+        "rationale": "",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.916,
+        "sd": 0.773,
+        "ci90": [
+          -0.3863,
+          2.1548
+        ],
+        "p_above": [
+          0.8528,
+          0.4056,
+          0.058
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "item_id": "T4.L2",
+      "template_id": "T4",
+      "level": 2,
+      "response_text": "",
+      "score": {
+        "value": 1,
+        "status": "ok",
+        "judge_version": "sim:flip=0.1,lenient=0.0,fail=0.0",
+        "rationale": "",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.5861,
+        "sd": 0.6486,
+        "ci90": [
+          -0.5033,
+          1.6277
+        ],
+        "p_above": [
+          0.7728,
+          0.2081,
+          0.0087
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "item_id": "T3.L2",
+      "template_id": "T3",
+      "level": 2,
+      "response_text": "",
+      "score": {
+        "value": 2,
+        "status": "ok",
+        "judge_version": "sim:flip=0.1,lenient=0.0,fail=0.0",
+        "rationale": "",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.7251,
+        "sd": 0.5575,
+        "ci90": [
+          -0.2031,
+          1.6286
+        ],
+        "p_above": [
+          0.867,
+          0.2428,
+          0.0069
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "item_id": "T1.L2",
+      "template_id": "T1",
+      "level": 2,
+      "response_text": "",
+      "score": {
+        "value": 1,
+        "status": "ok",
+        "judge_version": "sim:flip=0.1,lenient=0.0,fail=0.0",
+        "rationale": "",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.5575,
+        "sd": 0.4987,
+        "ci90": [
+          -0.2765,
+          1.3622
+        ],
+        "p_above": [
+          0.8178,
+          0.1318,
+          0.0011
+        ]
+      }
+    }
+  ],
+  "stop_reason": "determined",
+  "decision": {
+    "tier": 1,
+    "tier_name": "practitioner",
+    "status": "provisional",
+    "determined": true,
+    "threshold": 0.8,
+    "p_above": [
+      0.8178,
+      0.1318,
+      0.0011
+    ],
+    "claim_check": "below_claim",
+    "tier_gap": -1
+  },
+  "review_flags": []
+}

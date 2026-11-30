@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "Benchmark items or their answers was inside the training data of the model.",
+  "K2": "it overestimate the model and comparisons between models are not fair."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

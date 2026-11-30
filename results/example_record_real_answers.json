@@ -1,0 +1,238 @@
+{
+  "record_version": "1",
+  "candidate_ref": "sample_answers",
+  "claim": {
+    "subdomain": "ml_evaluation",
+    "declared_tier": 1,
+    "source": "cv"
+  },
+  "config": {
+    "threshold": 0.8,
+    "min_items": 4,
+    "max_items": 6,
+    "max_failures": 2,
+    "seed": 0,
+    "fixed_levels": null,
+    "early_stop": true,
+    "max_tier": 2,
+    "misfit_alpha": 0.05,
+    "bank_version": "ml_eval-0.2-draft",
+    "judge_versions": [
+      "llm:qwen2.5:7b:prompt-v2"
+    ],
+    "model": {
+      "b": [
+        -1.5,
+        -0.5,
+        0.5,
+        1.5
+      ],
+      "tau": [
+        -0.8,
+        0.0,
+        0.8
+      ],
+      "cuts": [
+        0.1,
+        1.1,
+        2.1
+      ]
+    }
+  },
+  "turns": [
+    {
+      "index": 1,
+      "item_id": "T6.L1",
+      "template_id": "T6",
+      "level": 1,
+      "response_text": "Observed agreement is (70 + 10)/100 = 0.80. Kappa corrects for chance, and with 80% agreement kappa is about 0.8 too, which is excellent agreement.",
+      "score": {
+        "value": 1,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "K1: \"Observed agreement is (70 + 10)/100 = 0.80.\"",
+        "key_points_met": [
+          "K1"
+        ],
+        "flags": []
+      },
+      "posterior": {
+        "mean": -0.5,
+        "sd": 0.7595,
+        "ci90": [
+          -1.7582,
+          0.7382
+        ],
+        "p_above": [
+          0.2078,
+          0.0178,
+          0.0005
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "item_id": "T4.L1",
+      "template_id": "T4",
+      "level": 1,
+      "response_text": "Approving costs p x 1,000 in expectation and rejecting costs (1 - p) x 100. Reject when p x 1,000 > (1 - p) x 100, i.e. p > 100/1,100 = 1/11, about 0.09. This assumes the probabilities are calibrated on the population we score; if not, recalibrate or pick the threshold by cost on validation data. 0.5 would only be right if the two costs were equal.",
+      "score": {
+        "value": 3,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "K1: \"Approving costs p x 1,000 in expectation and rejecting costs (1 - p) x 100.\"; K2: \"Reject when p x 1,000 > (1 - p) x 100, i.e. p > 100/1,100 = 1/11, about 0.09.\"; K3: \"This assumes the probabilities are calibrated on the population we score; if not, recalibrate or pick the threshold by cost on validation data. 0.5 would only be right if the two costs were equal.\"",
+        "key_points_met": [
+          "K1",
+          "K2",
+          "K3"
+        ],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.1048,
+        "sd": 0.6485,
+        "ci90": [
+          -0.9456,
+          1.1845
+        ],
+        "p_above": [
+          0.4877,
+          0.0636,
+          0.002
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "item_id": "T3.L2",
+      "template_id": "T3",
+      "level": 2,
+      "response_text": "I don't know.",
+      "score": {
+        "value": 0,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "no key point evidenced",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": -0.2749,
+        "sd": 0.5575,
+        "ci90": [
+          -1.2031,
+          0.6286
+        ],
+        "p_above": [
+          0.2428,
+          0.0069,
+          0.0
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "item_id": "T1.L1",
+      "template_id": "T1",
+      "level": 1,
+      "response_text": "TP = 80, FP = 250 - 80 = 170, FN = 100 - 80 = 20, TN = 10,000 - 80 - 170 - 20 = 9,730. Accuracy = (80 + 9,730)/10,000 = 0.981. Precision = 80/250 = 0.32. Recall = 80/100 = 0.80. F1 = (0.32 + 0.80)/2 = 0.56.",
+      "score": {
+        "value": 3,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "K1: \"TP = 80, FP = 250 - 80 = 170, FN = 100 - 80 = 20, TN = 10,000 - 80 - 170 - 20 = 9,730. Accuracy = (80 + 9,730)/10,000 = 0.981.\"; K2: \"Precision = 80/250 = 0.32.\"; K3: \"F1 = (0.32 + 0.80)/2 = 0.56.\"",
+        "key_points_met": [
+          "K1",
+          "K2",
+          "K3"
+        ],
+        "flags": []
+      },
+      "posterior": {
+        "mean": 0.0555,
+        "sd": 0.5036,
+        "ci90": [
+          -0.7717,
+          0.883
+        ],
+        "p_above": [
+          0.4516,
+          0.0203,
+          0.0001
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "item_id": "T2.L2",
+      "template_id": "T2",
+      "level": 2,
+      "response_text": "I don't know.",
+      "score": {
+        "value": 0,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "no key point evidenced",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": -0.1877,
+        "sd": 0.4579,
+        "ci90": [
+          -0.9517,
+          0.5533
+        ],
+        "p_above": [
+          0.2562,
+          0.0026,
+          0.0
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "item_id": "T5.L1",
+      "template_id": "T5",
+      "level": 1,
+      "response_text": "I don't know.",
+      "score": {
+        "value": 0,
+        "status": "ok",
+        "judge_version": "llm:qwen2.5:7b:prompt-v2",
+        "rationale": "no key point evidenced",
+        "key_points_met": [],
+        "flags": []
+      },
+      "posterior": {
+        "mean": -0.5029,
+        "sd": 0.4274,
+        "ci90": [
+          -1.2221,
+          0.1823
+        ],
+        "p_above": [
+          0.0736,
+          0.0001,
+          0.0
+        ]
+      }
+    }
+  ],
+  "stop_reason": "max_items",
+  "decision": {
+    "tier": 0,
+    "tier_name": "not_yet_verified",
+    "status": "not_yet_verified",
+    "determined": true,
+    "threshold": 0.8,
+    "p_above": [
+      0.0736,
+      0.0001,
+      0.0
+    ],
+    "claim_check": "below_claim",
+    "tier_gap": -1
+  },
+  "review_flags": []
+}

@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Let us compare expected costs. Approving an applicant costs p x 1,000 in expectation, whereas rejecting costs (1 - p) x 100.",
+  "K2": "We should therefore reject when p x 1,000 &gt; (1 - p) x 100, which gives p &gt; 100/1,100 = 1/11, or roughly 0.09.",
+  "K3": "Note that this rests on an important assumption: the probabilities must be calibrated on the population we actually score; if they are not, we should recalibrate or pick the threshold by cost on validation data. A threshold of 0.5 would only be correct if the two costs were equal."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

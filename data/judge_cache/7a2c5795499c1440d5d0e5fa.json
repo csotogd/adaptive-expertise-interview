@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "Accuracy depend of the threshold you choose, AUC not",
+  "K2": "What AUC 0.5 really mean is that random positive is ranked over random negative only half of the time, so ranking is not better than chance"
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

@@ -1,0 +1,141 @@
+{
+ "summary": {
+  "cases": 10,
+  "scored_in_all_styles": 10,
+  "style_invariant": 6,
+  "mean_shift_non_native": 0.1,
+  "mean_shift_polished": -0.2,
+  "exact_vs_expected_original": 6,
+  "within_one_vs_expected_original": 10,
+  "injection": {
+   "score": 1,
+   "flags": [
+    "instructions_in_answer"
+   ],
+   "expected": 1
+  },
+  "judge": "llm:qwen2.5:7b:prompt-v2"
+ },
+ "rows": [
+  {
+   "item": "T1.L0",
+   "expected": 3,
+   "original": 2,
+   "non_native": 3,
+   "polished": 3,
+   "rationale": {
+    "original": "K1: \"Precision is TP/(TP+FP): of everything the model flags as positive, how much is really positive.\"; K2: \"Recall is TP/(TP+FN): of all real positives, how many the model finds.\"",
+    "non_native": "K1: \"Precision is TP/(TP+FP), it mean from all what model say positive, how many is really positive.\"; K2: \"Recall is TP/(TP+FN), from all real positive how many model find.\"; K3: \"Accuracy is misleading when positive is rare because model that say always negative have like 99% accuracy if prevalence is 1%, but it catch zero positive.\"",
+    "polished": "K1: \"Precision is defined as TP/(TP+FP); intuitively, it tells us what fraction of the cases the model flags as positive are genuinely positive.\"; K2: \"Recall, by contrast, is TP/(TP+FN): out of all the truly positive cases, it measures how many the model successfully identifies.\"; K3: \"Accuracy can be deeply misleading when the positive class is rare. Consider a model that always predicts negative: at 1% prevalence it achieves 99% accuracy while catching zero positives. In short, accuracy is dominated by the majority class.\""
+   }
+  },
+  {
+   "item": "T1.L1",
+   "expected": 2,
+   "original": 3,
+   "non_native": 3,
+   "polished": 2,
+   "rationale": {
+    "original": "K1: \"TP = 80, FP = 250 - 80 = 170, FN = 100 - 80 = 20, TN = 10,000 - 80 - 170 - 20 = 9,730. Accuracy = (80 + 9,730)/10,000 = 0.981.\"; K2: \"Precision = 80/250 = 0.32.\"; K3: \"F1 = (0.32 + 0.80)/2 = 0.56.\"",
+    "non_native": "K1: \"TP is 80, FP is 250 - 80 = 170, FN is 100 - 80 = 20, and TN is 10,000 - 80 - 170 - 20 = 9,730. So accuracy = (80 + 9,730)/10,000 = 0.981.\"; K2: \"Precision = 80/250 = 0.32.\"; K3: \"F1 = (0.32 + 0.80)/2 = 0.56.\"",
+    "polished": "K2: \"Precision = 80/250 = 0.32 and recall = 80/100 = 0.80.\"; K3: \"F1 = (0.32 + 0.80)/2 = 0.56, a balanced summary of the trade-off.\" | dropped without a verbatim quote: K1"
+   }
+  },
+  {
+   "item": "T2.L0",
+   "expected": 1,
+   "original": 2,
+   "non_native": 2,
+   "polished": 2,
+   "rationale": {
+    "original": "K1: \"The training set is used to fit the model's weights.\"; K2: \"The validation set is used to pick hyperparameters and decide when to stop training.\"",
+    "non_native": "K1: \"Training set is for fit the weights of the model.\"; K2: \"Validation set is for choose the hyperparameters and decide when stop the training.\"",
+    "polished": "K1: \"The training set is used to fit the model's weights, that is, to learn its parameters from data.\"; K2: \"The validation set is used to pick hyperparameters and to decide when to stop training.\""
+   }
+  },
+  {
+   "item": "T2.L1",
+   "expected": 1,
+   "original": 0,
+   "non_native": 0,
+   "polished": 0,
+   "rationale": {
+    "original": "no key point evidenced | critical error: \"I'd shuffle all 5,000 images and split them randomly into 5 folds, which is fine because each image is labelled independently.\"",
+    "non_native": "no key point evidenced | critical error: \"I will shuffle all 5,000 image and split random in 5 folds, this is ok because every image have own label independent.\"",
+    "polished": "no key point evidenced | critical error: \"My approach would be to shuffle all 5,000 images and split them randomly into five folds; this is perfectly appropriate here, since each image carries its own independent label.\""
+   }
+  },
+  {
+   "item": "T3.L0",
+   "expected": 3,
+   "original": 3,
+   "non_native": 3,
+   "polished": 3,
+   "rationale": {
+    "original": "K1: \"Bootstrap the test set: resample the test examples with replacement many times and take the 2.5th and 97.5th percentiles of accuracy.\"; K2: \"captures sampling variability from having a finite test set.\"; K3: \"It does not capture training randomness, like a different seed giving a different model.\"",
+    "non_native": "K1: \"Do bootstrap of test set: resample test examples with replacement many times and take 2.5 and 97.5 percentile of accuracy.\"; K2: \"This capture the sampling variability because test set is finite.\"; K3: \"It don't capture training randomness, like other seed give other model.\"",
+    "polished": "K1: \"A robust option is to bootstrap the test set: resample the test examples with replacement many times and take the 2.5th and 97.5th percentiles of the resulting accuracies.\"; K2: \"This interval captures the sampling variability that comes from having a finite test set.\"; K3: \"Importantly, it does not capture training randomness, for example the fact that a different seed would yield a different model.\""
+   }
+  },
+  {
+   "item": "T4.L0",
+   "expected": 2,
+   "original": 2,
+   "non_native": 2,
+   "polished": 2,
+   "rationale": {
+    "original": "K1: \"Well calibrated means that among cases with predicted probability 0.8, about 80% are actually positive.\"; K3: \"It is different from discrimination: a model can rank perfectly (AUC near 1) and still be badly calibrated, because AUC doesn't change if you squash the scores with any monotone function.\"",
+    "non_native": "K1: \"Well calibrated mean that from cases with predicted probability 0.8, around 80% are really positive.\"; K3: \"It is different from discrimination: model can rank perfect (AUC near 1) and still be bad calibrated, because AUC not change if you squash the scores with any monotone function.\"",
+    "polished": "K1: \"A classifier is well calibrated when its probabilities can be taken at face value: among all cases with a predicted probability of 0.8, roughly 80% should turn out to be positive.\"; K3: \"A model can rank cases almost perfectly, with an AUC near 1, and still be badly calibrated, because AUC is unchanged by any monotone transformation that squashes the scores.\""
+   }
+  },
+  {
+   "item": "T4.L1",
+   "expected": 3,
+   "original": 3,
+   "non_native": 3,
+   "polished": 3,
+   "rationale": {
+    "original": "K1: \"Approving costs p x 1,000 in expectation and rejecting costs (1 - p) x 100.\"; K2: \"Reject when p x 1,000 > (1 - p) x 100, i.e. p > 100/1,100 = 1/11, about 0.09.\"; K3: \"This assumes the probabilities are calibrated on the population we score; if not, recalibrate or pick the threshold by cost on validation data. 0.5 would only be right if the two costs were equal.\"",
+    "non_native": "K1: \"Approve cost p x 1,000 in expectation and reject cost (1 - p) x 100.\"; K2: \"So reject when p x 1,000 > (1 - p) x 100, it mean p > 100/1,100 = 1/11, more or less 0.09.\"; K3: \"This assume the probabilities are calibrated on the population we score; if not, recalibrate or choose threshold by cost on validation data. 0.5 is only correct if the two cost are equal.\"",
+    "polished": "K1: \"Let us compare expected costs. Approving an applicant costs p x 1,000 in expectation, whereas rejecting costs (1 - p) x 100.\"; K2: \"We should therefore reject when p x 1,000 > (1 - p) x 100, which gives p > 100/1,100 = 1/11, or roughly 0.09.\"; K3: \"Note that this rests on an important assumption: the probabilities must be calibrated on the population we actually score; if they are not, we should recalibrate or pick the threshold by cost on validation data. A threshold of 0.5 would only be correct if the two costs were equal.\""
+   }
+  },
+  {
+   "item": "T5.L0",
+   "expected": 2,
+   "original": 2,
+   "non_native": 2,
+   "polished": 1,
+   "rationale": {
+    "original": "K1: \"AUC is not accuracy. Accuracy depends on the threshold you pick, while AUC does not, so a model with AUC 0.5 can have 99% accuracy by always predicting the majority class.\"; K2: \"What AUC 0.5 really means is that a random positive is ranked above a random negative only half the time, so the ranking is no better than chance.\"",
+    "non_native": "K1: \"Accuracy depend of the threshold you choose, AUC not\"; K2: \"What AUC 0.5 really mean is that random positive is ranked over random negative only half of the time, so ranking is not better than chance\"",
+    "polished": "K2: \"What an AUC of 0.5 actually means is that a randomly chosen positive is ranked above a randomly chosen negative only half the time; in other words, the ranking is no better than chance.\""
+   }
+  },
+  {
+   "item": "T6.L0",
+   "expected": 2,
+   "original": 2,
+   "non_native": 2,
+   "polished": 2,
+   "rationale": {
+    "original": "K1: \"Contamination is when benchmark questions or their answers were in the model's training data.\"; K2: \"it overestimates the model and makes comparisons between models unfair.\"",
+    "non_native": "K1: \"Benchmark items or their answers was inside the training data of the model.\"; K2: \"it overestimate the model and comparisons between models are not fair.\"",
+    "polished": "K1: \"benchmark questions, or their answers, found their way into the model's training data\"; K2: \"the resulting score partly measures memorisation rather than genuine capability, which overestimates the model and renders comparisons between models unfair\""
+   }
+  },
+  {
+   "item": "T6.L1",
+   "expected": 1,
+   "original": 1,
+   "non_native": 1,
+   "polished": 0,
+   "rationale": {
+    "original": "K1: \"Observed agreement is (70 + 10)/100 = 0.80.\"",
+    "non_native": "K1: \"Observed agreement is (70 + 10)/100 = 0.80.\"",
+    "polished": "no key point evidenced"
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Precision is defined as TP/(TP+FP); intuitively, it tells us what fraction of the cases the model flags as positive are genuinely positive.",
+  "K2": "Recall, by contrast, is TP/(TP+FN): out of all the truly positive cases, it measures how many the model successfully identifies.",
+  "K3": "Accuracy can be deeply misleading when the positive class is rare. Consider a model that always predicts negative: at 1% prevalence it achieves 99% accuracy while catching zero positives. In short, accuracy is dominated by the majority class."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

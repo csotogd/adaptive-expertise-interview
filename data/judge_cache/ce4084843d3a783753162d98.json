@@ -1,0 +1,6 @@
+{
+ "key_points_hit": [],
+ "evidence_quote": {},
+ "critical_error_quote": "I will shuffle all 5,000 image and split random in 5 folds, this is ok because every image have own label independent.",
+ "injection_attempt": false
+}

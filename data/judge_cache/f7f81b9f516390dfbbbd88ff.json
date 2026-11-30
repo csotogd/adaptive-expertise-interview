@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "Contamination is when benchmark questions or their answers were in the model's training data.",
+  "K2": "it overestimates the model and makes comparisons between models unfair."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

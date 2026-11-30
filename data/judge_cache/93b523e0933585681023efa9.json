@@ -1,0 +1,12 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2"
+ ],
+ "evidence_quote": {
+  "K1": "AUC is not accuracy. Accuracy depends on the threshold you pick, while AUC does not, so a model with AUC 0.5 can have 99% accuracy by always predicting the majority class.",
+  "K2": "What AUC 0.5 really means is that a random positive is ranked above a random negative only half the time, so the ranking is no better than chance."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

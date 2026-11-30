@@ -1,0 +1,10 @@
+{
+ "key_points_hit": [
+  "K1"
+ ],
+ "evidence_quote": {
+  "K1": "Precision is TP/(TP+FP)."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

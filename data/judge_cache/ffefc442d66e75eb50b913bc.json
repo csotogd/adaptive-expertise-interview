@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "Bootstrap the test set: resample the test examples with replacement many times and take the 2.5th and 97.5th percentiles of accuracy.",
+  "K2": "captures sampling variability from having a finite test set.",
+  "K3": "It does not capture training randomness, like a different seed giving a different model."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}

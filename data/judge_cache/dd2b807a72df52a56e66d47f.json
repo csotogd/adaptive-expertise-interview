@@ -1,0 +1,14 @@
+{
+ "key_points_hit": [
+  "K1",
+  "K2",
+  "K3"
+ ],
+ "evidence_quote": {
+  "K1": "TP = 80, FP = 170, FN = 20, TN = 9,730, so accuracy = 9,810/10,000 = 0.981.",
+  "K2": "Precision = 80/250 = 0.32 and recall = 80/100 = 0.80.",
+  "K3": "F1 = (0.32 + 0.80)/2 = 0.56, a balanced summary of the trade-off."
+ },
+ "critical_error_quote": "",
+ "injection_attempt": false
+}
